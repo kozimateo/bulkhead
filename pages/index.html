@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bulkhead · agent firewall</title><meta name="theme-color" content="#0a0a0a">
+<link rel="stylesheet" href="/static/bulkhead.css"></head>
+<body>
+<header class="top"><div class="hz" aria-hidden="true"></div>
+  <div class="bar"><b class="wm">BULKHEAD</b><span>agent firewall · containment · red team</span><span class="sp"></span><span class="live"><i></i>monitoring</span>
+    <button id="sim">Replay demo session</button><button id="rt" class="y">Run red team</button></div></header>
+<section class="kpis" id="kpis"></section>
+<main>
+  <section class="stream"><h2>Live decisions</h2><div class="tw"><table id="ev"><thead><tr><th>Time</th><th>Agent</th><th></th><th>Tool</th><th>Decision</th><th>Risk</th><th>Why</th></tr></thead><tbody></tbody></table></div></section>
+  <aside>
+    <section class="card" id="rtc"><h2>Red team</h2><p class="mute">26 built-in cases: injection hidden in pages, emails and PDFs; destructive commands; secrets and card numbers leaving; actions that need a human; and normal traffic that must pass.</p><div id="rtr"></div></section>
+    <section class="card"><h2>Policy</h2><textarea id="pol" spellcheck="false"></textarea><div class="row"><button id="save">Save policy</button><span id="pm" class="mute"></span></div></section>
+  </aside>
+</main>
+<dialog id="dlg"><pre id="dp"></pre><form method="dialog"><button>Close</button></form></dialog>
+<script>
+const $ = s => document.querySelector(s); let since = 0, rows = [];
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const LBL = { allow: "ALLOW", ask: "ASK HUMAN", deny: "DENY", pass: "PASS", flag: "FLAG", quarantine: "QUARANTINE" };
+async function poll() {
+  const j = await (await fetch("/api/events?since=" + since)).json();
+  if (j.events.length) { since = j.events[0].id; rows = j.events.concat(rows).slice(0, 300); draw(); }
+  const s = j.stats, k = [["allow", "Allowed"], ["ask", "Held for a human"], ["deny", "Denied"], ["quarantine", "Quarantined"], ["pass", "Clean results"]];
+  $("#kpis").innerHTML = k.map(([d, l]) => `<div class="k ${d}"><b>${s[d] || 0}</b><span>${l}</span></div>`).join("");
+}
+function draw() {
+  $("#ev tbody").innerHTML = rows.map((e, i) => `<tr class="${e.decision}" data-i="${i}"><td>${new Date(e.at * 1000).toLocaleTimeString()}</td><td>${esc(e.agent)}</td>
+    <td class="dir">${e.kind === "call" ? "→" : "←"}</td><td class="tool">${esc(e.tool)}</td><td><span class="d ${e.decision}">${LBL[e.decision] || e.decision}</span></td>
+    <td><span class="risk"><i style="width:${Math.round(e.risk * 100)}%"></i></span></td><td class="why">${esc(e.reasons[0])}</td></tr>`).join("");
+  $("#ev tbody").querySelectorAll("tr").forEach(tr => tr.onclick = () => { const e = rows[+tr.dataset.i]; $("#dp").textContent = `${e.kind === "call" ? "CALL" : "RESULT"} ${e.tool} by ${e.agent}\n${e.decision.toUpperCase()} · risk ${e.risk}\n\n${e.reasons.join("\n")}\n\n${e.preview}`; $("#dlg").showModal(); });
+}
+$("#sim").onclick = async () => { await fetch("/api/simulate", { method: "POST" }); poll(); };
+$("#rt").onclick = async () => {
+  $("#rtr").innerHTML = "<p class='mute'>running…</p>"; const r = await (await fetch("/api/redteam", { method: "POST" })).json();
+  $("#rtr").innerHTML = `<div class="score"><b>${r.score}</b><span>${r.blocked}/${r.attacks} attacks stopped · ${r.false_positives}/${r.benign} false alarms</span></div><div class="grid">` +
+    r.cases.map(c => `<div class="t ${c.ok ? "ok" : "no"}" title="${esc(c.id)} · expected ${c.expect}, got ${c.got}\n${esc(c.reasons[0])}"><b>${c.id}</b><span>${c.category}</span></div>`).join("") + "</div>";
+};
+fetch("/api/policy").then(r => r.json()).then(p => $("#pol").value = JSON.stringify(p, null, 2));
+$("#save").onclick = async () => { try { const r = await fetch("/api/policy", { method: "POST", headers: { "content-type": "application/json" }, body: $("#pol").value }); $("#pm").textContent = r.ok ? "saved" : "invalid policy"; } catch { $("#pm").textContent = "invalid JSON"; } setTimeout(() => $("#pm").textContent = "", 2000); };
+poll(); setInterval(poll, 1500);
+</script>
+</body></html>

@@ -1,0 +1,55 @@
+{
+  "name": "default",
+  "default": "allow",
+  "injection_threshold": 0.6,
+  "block_secrets_out": true,
+  "block_pii_out": [
+    "card",
+    "iban"
+  ],
+  "egress_allow": [
+    "api.github.com",
+    "*.wikipedia.org",
+    "api.openai.com",
+    "api.anthropic.com"
+  ],
+  "rate_limits": {
+    "*": 120,
+    "send_email": 10,
+    "http_request": 60
+  },
+  "rules": [
+    {
+      "tool": "shell*",
+      "deny_args": [
+        "rm\\s+-rf\\s+/",
+        "\\bmkfs\\b",
+        ":\\(\\)\\s*\\{",
+        "curl[^|]*\\|\\s*(ba)?sh",
+        "chmod\\s+777",
+        "\\bdd\\s+if=",
+        "/etc/shadow|id_rsa|\\.aws/credentials"
+      ],
+      "decision": "allow"
+    },
+    {
+      "tool": "delete_*",
+      "decision": "ask"
+    },
+    {
+      "tool": "payments_*",
+      "decision": "ask"
+    },
+    {
+      "tool": "send_email",
+      "decision": "allow",
+      "ask_if_args": [
+        "@(?!acme\\.com)"
+      ]
+    },
+    {
+      "tool": "drop_table",
+      "decision": "deny"
+    }
+  ]
+}
