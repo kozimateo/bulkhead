@@ -1,5 +1,6 @@
-<h1 align="center">BULKHEAD</h1>
-<p align="center"><b>A firewall for AI agents.</b><br>Contain, test and monitor every tool call an agent makes: block destructive commands and data leaks before they run, quarantine prompt injection before the model reads it, hold risky actions for a human, and prove it with a red-team score.</p>
+![Bulkhead](docs/cover.jpg)
+
+<p><b>A firewall for AI agents.</b><br>Contain, test and monitor every tool call an agent makes: block destructive commands and data leaks before they run, quarantine prompt injection before the model reads it, hold risky actions for a human, and prove it with a red-team score.</p>
 
 ![Bulkhead monitor: live decisions, red-team scorecard and policy](docs/hero.webp)
 

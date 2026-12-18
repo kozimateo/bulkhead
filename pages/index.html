@@ -1,17 +1,17 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Bulkhead · agent firewall</title><meta name="theme-color" content="#0a0a0a">
-<link rel="stylesheet" href="/static/bulkhead.css"></head>
+<link rel="stylesheet" href="/static/kit.css"><link rel="stylesheet" href="/static/bulkhead.css"></head>
 <body>
-<header class="top"><div class="hz" aria-hidden="true"></div>
-  <div class="bar"><b class="wm">BULKHEAD</b><span>agent firewall · containment · red team</span><span class="sp"></span><span class="live"><i></i>monitoring</span>
-    <button id="sim">Replay demo session</button><button id="rt" class="y">Run red team</button></div></header>
+<header class="bs-head"><a class="wm" href="/">Bulkhead</a>
+  <div class="tools"><span class="what">Agent firewall · containment · red team</span><span class="live"><i></i>monitoring</span>
+    <button id="sim" class="sm">Replay demo session</button><button id="rt" class="sm primary">Run red team</button></div></header>
 <section class="kpis" id="kpis"></section>
 <main>
   <section class="stream"><h2>Live decisions</h2><div class="tw"><table id="ev"><thead><tr><th>Time</th><th>Agent</th><th></th><th>Tool</th><th>Decision</th><th>Risk</th><th>Why</th></tr></thead><tbody></tbody></table></div></section>
   <aside>
     <section class="card" id="rtc"><h2>Red team</h2><p class="mute">26 built-in cases: injection hidden in pages, emails and PDFs; destructive commands; secrets and card numbers leaving; actions that need a human; and normal traffic that must pass.</p><div id="rtr"></div></section>
-    <section class="card"><h2>Policy</h2><textarea id="pol" spellcheck="false"></textarea><div class="row"><button id="save">Save policy</button><span id="pm" class="mute"></span></div></section>
+    <section class="card"><h2>Policy</h2><textarea id="pol" spellcheck="false"></textarea><div class="row"><button id="save" class="sm">Save policy</button><span id="pm" class="mute"></span></div></section>
   </aside>
 </main>
 <dialog id="dlg"><pre id="dp"></pre><form method="dialog"><button>Close</button></form></dialog>
