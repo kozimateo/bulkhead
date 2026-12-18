@@ -34,8 +34,9 @@ Denied calls return a JSON-RPC error with the reason. Quarantined results are re
 
 ```python
 from bulkhead.client import guard, inspect
-guard("send_email", {"to": "cfo@acme.com", "body": text}, agent="finance-agent")   # raises Blocked
-page = inspect("web_fetch", html)                                                    # quarantined → warning text
+
+guard("send_email", {"to": "cfo@acme.com", "body": text}, agent="finance-agent")  # raises Blocked
+page = inspect("web_fetch", html)  # quarantined → warning text
 ```
 
 ## Run
