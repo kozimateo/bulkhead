@@ -10,7 +10,6 @@ class Blocked(PermissionError):
     """Raised when the firewall refuses a tool call."""
 
 
-
 def _post(path, body):
     req = urllib.request.Request(
         URL + path, json.dumps(body).encode(), {"content-type": "application/json"}
