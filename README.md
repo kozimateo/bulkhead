@@ -1,4 +1,4 @@
-![Bulkhead](docs/cover.jpg)
+![Bulkhead](docs/cover.svg)
 
 <p><b>A firewall for AI agents.</b><br>Contain, test and monitor every tool call an agent makes: block destructive commands and data leaks before they run, quarantine prompt injection before the model reads it, hold risky actions for a human, and prove it with a red-team score.</p>
 
